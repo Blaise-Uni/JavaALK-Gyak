@@ -1,15 +1,86 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <title>Home</title>
-</head>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Főoldal')}"></head>
 <body>
-<div th:replace="~{menu :: menu}"></div>
-<hr>
-<h1>Home page</h1>
-<div sec:authorize="isAuthenticated()">
-    <p>Logged in user:<strong sec:authentication="name"></strong></p>
-</div>
+<nav th:replace="~{fragments :: navbar('home')}"></nav>
+
+<section class="hero">
+    <div class="container">
+        <p class="text-uppercase fw-semibold mb-2" style="letter-spacing:3px">Formula 1 &middot; az első évtizedek</p>
+        <h1 class="display-3">Forma–1<br>adatbázis</h1>
+        <p class="lead col-lg-7 mt-3">
+            Böngéssz a futamok, a versenyzők és az eredmények között, nézd meg a legsikeresebb pilótákat
+            diagramon, és hívd le az adatokat REST API-n keresztül.
+        </p>
+        <a class="btn btn-f1 btn-lg me-2 mt-2" th:href="@{/database}">Adatbázis megnyitása</a>
+        <a class="btn btn-outline-light btn-lg mt-2" th:href="@{/diagram}">Diagramok</a>
+    </div>
+</section>
+
+<main class="container py-5">
+    <div th:if="${param.denied}" class="alert alert-warning">Ehhez az oldalhoz nincs jogosultságod.</div>
+
+    <div class="row g-4 text-center mb-5">
+        <div class="col-12 col-md-4">
+            <div class="card stat-card"><div class="card-body">
+                <div class="display-6 text-f1" th:text="${driverCount}">0</div>
+                <div class="text-muted">versenyző</div>
+            </div></div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card stat-card"><div class="card-body">
+                <div class="display-6 text-f1" th:text="${gpCount}">0</div>
+                <div class="text-muted">nagydíj</div>
+            </div></div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card stat-card"><div class="card-body">
+                <div class="display-6 text-f1" th:text="${resultCount}">0</div>
+                <div class="text-muted">versenyeredmény</div>
+            </div></div>
+        </div>
+    </div>
+
+    <h2 class="h4 mb-3">Mit találsz az oldalon?</h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card feature-card h-100"><div class="card-body">
+                <h3 class="h5">Adatbázis</h3>
+                <p class="text-muted">A pilóta, nagydíj és eredmény táblák lapozható megjelenítése.</p>
+                <a th:href="@{/database}" class="stretched-link">Megnyitás &rarr;</a>
+            </div></div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card feature-card h-100"><div class="card-body">
+                <h3 class="h5">Diagram</h3>
+                <p class="text-muted">A legtöbb futamot nyert pilóták és a nemzetiségek eloszlása.</p>
+                <a th:href="@{/diagram}" class="stretched-link">Megnyitás &rarr;</a>
+            </div></div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card feature-card h-100"><div class="card-body">
+                <h3 class="h5">REST API</h3>
+                <p class="text-muted">Pilóták lekérdezése és kezelése JSON-ban cURL-lel vagy Postmannel.</p>
+                <a th:href="@{/rest}" class="stretched-link">Megnyitás &rarr;</a>
+            </div></div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card feature-card h-100"><div class="card-body">
+                <h3 class="h5">Kapcsolat</h3>
+                <p class="text-muted">Írj az oldal tulajdonosának. Az üzenetek az adatbázisba kerülnek.</p>
+                <a th:href="@{/contact}" class="stretched-link">Megnyitás &rarr;</a>
+            </div></div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4" sec:authorize="isAnonymous()">
+            <div class="card feature-card h-100"><div class="card-body">
+                <h3 class="h5">Regisztráció</h3>
+                <p class="text-muted">Regisztrálj, hogy elolvashasd a beérkezett üzeneteket.</p>
+                <a th:href="@{/register}" class="stretched-link">Regisztrálok &rarr;</a>
+            </div></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

@@ -2,8 +2,6 @@ package hu.gyak.beadando.entity;
 
 import jakarta.persistence.*;
 
-import java.util.Date;
-
 @Entity
 @Table(name = "eredmeny")
 public class Result {
@@ -11,15 +9,19 @@ public class Result {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "datum", nullable = false)
-    private Date date;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "datum", nullable = false)
+    private GrandPrix grandPrix;
 
-    @Column(name = "plotaaz", nullable = false)
-    private Long driverId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pilotaaz", nullable = false)
+    private Driver driver;
 
+    /** Üres (null), ha a versenyző nem ért célba. */
     @Column(name = "helyezes")
-    private short placement;
+    private Short placement;
 
+    /** A kiesés oka; üres, ha célba ért. */
     @Column(name = "hiba")
     private String retirement;
 
@@ -33,76 +35,21 @@ public class Result {
     private String engineType;
 
     public Result() {
-
     }
 
-    public Result(Date date, Long driverId, short placement, String retirement, String team, String carType, String engineType) {
-        this.date = date;
-        this.driverId = driverId;
-        this.placement = placement;
-        this.retirement = retirement;
-        this.team = team;
-        this.carType = carType;
-        this.engineType = engineType;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Date getDate() {
-        return date;
-    }
-
-    public void setDate(Date date) {
-        this.date = date;
-    }
-
-    public Long getDriverId() {
-        return driverId;
-    }
-
-    public void setDriverId(Long driverId) {
-        this.driverId = driverId;
-    }
-
-    public short getPlacement() {
-        return placement;
-    }
-
-    public void setPlacement(short placement) {
-        this.placement = placement;
-    }
-
-    public String getRetirement() {
-        return retirement;
-    }
-
-    public void setRetirement(String retirement) {
-        this.retirement = retirement;
-    }
-
-    public String getTeam() {
-        return team;
-    }
-
-    public void setTeam(String team) {
-        this.team = team;
-    }
-
-    public String getCarType() {
-        return carType;
-    }
-
-    public void setCarType(String carType) {
-        this.carType = carType;
-    }
-
-    public String getEngineType() {
-        return engineType;
-    }
-
-    public void setEngineType(String engineType) {
-        this.engineType = engineType;
-    }
+    public Long getId() { return id; }
+    public GrandPrix getGrandPrix() { return grandPrix; }
+    public void setGrandPrix(GrandPrix grandPrix) { this.grandPrix = grandPrix; }
+    public Driver getDriver() { return driver; }
+    public void setDriver(Driver driver) { this.driver = driver; }
+    public Short getPlacement() { return placement; }
+    public void setPlacement(Short placement) { this.placement = placement; }
+    public String getRetirement() { return retirement; }
+    public void setRetirement(String retirement) { this.retirement = retirement; }
+    public String getTeam() { return team; }
+    public void setTeam(String team) { this.team = team; }
+    public String getCarType() { return carType; }
+    public void setCarType(String carType) { this.carType = carType; }
+    public String getEngineType() { return engineType; }
+    public void setEngineType(String engineType) { this.engineType = engineType; }
 }

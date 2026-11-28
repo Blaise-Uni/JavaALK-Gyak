@@ -1,13 +1,71 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Database</title>
-</head>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Adatbázis')}"></head>
 <body>
-<div th:replace="~{menu :: menu}"></div>
-<hr>
-<h1>Database</h1>
-</div>
+<nav th:replace="~{fragments :: navbar('database')}"></nav>
+<main class="container py-4">
+    <h1 class="h3 mb-3">Adatbázis</h1>
+
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link" th:classappend="${table == 'pilota'} ? 'active'" th:href="@{/database(table='pilota')}">Pilóták</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${table == 'gp'} ? 'active'" th:href="@{/database(table='gp')}">Nagydíjak</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${table == 'eredmeny'} ? 'active'" th:href="@{/database(table='eredmeny')}">Eredmények</a></li>
+    </ul>
+
+    <p class="text-muted"><span th:text="${page.totalElements}">0</span> találat</p>
+
+    <div class="table-responsive" th:switch="${table}">
+        <table class="table table-striped table-hover align-middle" th:case="'pilota'">
+            <thead><tr><th>Az.</th><th>Név</th><th>Nem</th><th>Születési dátum</th><th>Nemzetiség</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${page.content}">
+                <td th:text="${d.id}"></td>
+                <td th:text="${d.name}"></td>
+                <td th:text="${d.gender == 'F' ? 'férfi' : 'nő'}"></td>
+                <td th:text="${d.dateOfBirth}"></td>
+                <td th:text="${d.nationality}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-striped table-hover align-middle" th:case="'gp'">
+            <thead><tr><th>Dátum</th><th>Nagydíj</th><th>Helyszín</th></tr></thead>
+            <tbody>
+            <tr th:each="g : ${page.content}">
+                <td th:text="${g.date}"></td>
+                <td th:text="${g.name}"></td>
+                <td th:text="${g.country}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-striped table-hover align-middle" th:case="'eredmeny'">
+            <thead><tr><th>Dátum</th><th>Nagydíj</th><th>Pilóta</th><th>Helyezés</th><th>Kiesés oka</th><th>Csapat</th><th>Kocsi</th><th>Motor</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${page.content}">
+                <td th:text="${r.grandPrix.date}"></td>
+                <td th:text="${r.grandPrix.name}"></td>
+                <td th:text="${r.driver.name}"></td>
+                <td th:text="${r.placement != null ? r.placement : '–'}"></td>
+                <td th:text="${r.retirement != null ? r.retirement : ''}"></td>
+                <td th:text="${r.team != null ? r.team : ''}"></td>
+                <td th:text="${r.carType}"></td>
+                <td th:text="${r.engineType}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${page.totalPages > 1}" aria-label="Lapozás">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'"><a class="page-link" th:href="@{/database(table=${table},page=0)}">&laquo;</a></li>
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'"><a class="page-link" th:href="@{/database(table=${table},page=${page.number - 1})}">Előző</a></li>
+            <li class="page-item disabled"><span class="page-link" th:text="${page.number + 1} + ' / ' + ${page.totalPages}">1 / 1</span></li>
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'"><a class="page-link" th:href="@{/database(table=${table},page=${page.number + 1})}">Következő</a></li>
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'"><a class="page-link" th:href="@{/database(table=${table},page=${page.totalPages - 1})}">&raquo;</a></li>
+        </ul>
+    </nav>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

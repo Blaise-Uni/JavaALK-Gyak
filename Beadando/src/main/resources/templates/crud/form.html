@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pilóta')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('crud')}"></nav>
+<main class="container py-4" style="max-width: 620px">
+    <h1 class="h3 mb-3" th:text="${title}">Pilóta</h1>
+    <form th:action="@{${action}}" th:object="${driver}" method="post" novalidate>
+        <div class="mb-3">
+            <label for="name" class="form-label">Név</label>
+            <input type="text" id="name" th:field="*{name}" class="form-control"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{name}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="gender" class="form-label">Nem</label>
+            <select id="gender" th:field="*{gender}" class="form-select"
+                    th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid'">
+                <option value="">-- válassz --</option>
+                <option value="F">F (férfi)</option>
+                <option value="N">N (nő)</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{gender}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="dateOfBirth" class="form-label">Születési dátum</label>
+            <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}" class="form-control"
+                   th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="nationality" class="form-label">Nemzetiség</label>
+            <input type="text" id="nationality" th:field="*{nationality}" class="form-control"
+                   th:classappend="${#fields.hasErrors('nationality')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{nationality}"></div>
+        </div>
+        <button type="submit" class="btn btn-f1">Mentés</button>
+        <a class="btn btn-outline-secondary" th:href="@{/crud}">Mégse</a>
+    </form>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

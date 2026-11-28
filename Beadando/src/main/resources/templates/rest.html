@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('REST')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('rest')}"></nav>
+<main class="container py-4">
+    <h1 class="h3 mb-3">REST API</h1>
+    <p>A pilóták RESTful API-n keresztül is elérhetők. Az olvasás (GET) nyilvános, az írás (POST, PUT, DELETE)
+        csak <strong>admin</strong> felhasználóval, HTTP Basic hitelesítéssel működik.</p>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered align-middle">
+            <thead><tr><th>Metódus</th><th>Útvonal</th><th>Leírás</th><th>Jogosultság</th></tr></thead>
+            <tbody>
+            <tr><td><code>GET</code></td><td><code>/api/drivers</code></td><td>Pilóták listája (<code>?name=</code> szűrés)</td><td>nyilvános</td></tr>
+            <tr><td><code>GET</code></td><td><code>/api/drivers/{id}</code></td><td>Egy pilóta lekérése (404, ha nincs)</td><td>nyilvános</td></tr>
+            <tr><td><code>POST</code></td><td><code>/api/drivers</code></td><td>Új pilóta (201 Created)</td><td>admin</td></tr>
+            <tr><td><code>PUT</code></td><td><code>/api/drivers/{id}</code></td><td>Pilóta módosítása</td><td>admin</td></tr>
+            <tr><td><code>DELETE</code></td><td><code>/api/drivers/{id}</code></td><td>Pilóta törlése (409, ha van eredménye)</td><td>admin</td></tr>
+            <tr><td><code>GET</code></td><td><code>/api/stats/winners</code></td><td>Top 10 futamgyőztes (a diagramhoz)</td><td>nyilvános</td></tr>
+            <tr><td><code>GET</code></td><td><code>/api/stats/nationalities</code></td><td>Nemzetiségek eloszlása (a diagramhoz)</td><td>nyilvános</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        <a class="btn btn-f1 btn-sm" th:href="@{/api/drivers/1}" target="_blank">Próba: GET /api/drivers/1</a>
+        <a class="btn btn-outline-dark btn-sm" th:href="@{/api/stats/winners}" target="_blank">Próba: GET /api/stats/winners</a>
+    </p>
+
+    <h2 class="h5 mt-4">cURL példák (localhost:8080)</h2>
+<pre class="code">curl http://localhost:8080/api/drivers/1
+
+curl "http://localhost:8080/api/drivers?name=senna"
+
+curl -u admin:Admin123 -X POST http://localhost:8080/api/drivers \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Teszt Elek","gender":"F","dateOfBirth":"1990-05-01","nationality":"magyar"}'
+
+curl -u admin:Admin123 -X PUT http://localhost:8080/api/drivers/802 \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Teszt Elek Jr.","gender":"F","dateOfBirth":"1991-05-01","nationality":"magyar"}'
+
+curl -u admin:Admin123 -X DELETE http://localhost:8080/api/drivers/802</pre>
+
+    <h2 class="h5 mt-4">Postman</h2>
+    <p>Authorization fül &rarr; <em>Basic Auth</em> (admin / Admin123), a törzs <em>raw &rarr; JSON</em> típusú,
+        a <code>Content-Type: application/json</code> fejléc megadásával.</p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

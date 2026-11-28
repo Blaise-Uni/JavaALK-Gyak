@@ -3,12 +3,14 @@ package hu.gyak.beadando.config;
 import hu.gyak.beadando.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.access.AccessDeniedHandler;
 
 @Configuration
 public class WebSecurityConfig {
@@ -30,43 +32,37 @@ public class WebSecurityConfig {
         return provider;
     }
 
+    /** API-hívásnál 403-at ad, weboldalnál a főoldalra irányít. */
     @Bean
-    public AuthenticationSuccessHandler authenticationSuccessHandler() {
-        return (request, response, authentication) -> {
-            boolean isAdmin = authentication.getAuthorities().stream().anyMatch(authority
-                    -> authority.getAuthority().equals("ROLE_ADMIN"));
-
-            String url = isAdmin ? "/admin" : "/user";
-            response.sendRedirect(url);
+    public AccessDeniedHandler accessDeniedHandler() {
+        return (request, response, ex) -> {
+            if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+                response.sendError(403, "Forbidden");
+            } else {
+                response.sendRedirect(request.getContextPath() + "/?denied");
+            }
         };
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authenticationProvider(authenticationProvider())
-                .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/", "/register", "/login", "/contact", "/database", "/css/**", "/js/**").permitAll()
-                                .requestMatchers("/user").hasAnyRole("ADMIN", "USER")
-                                .requestMatchers("/messages").hasRole("USER")
-                                .requestMatchers("/admin", "/crud/**").hasRole("ADMIN")
-                                .anyRequest().authenticated()
+                // A REST API-t cURL-lel / Postmannel is hívni kell tudni, ezért ott nincs CSRF-token.
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/register", "/login", "/contact", "/database",
+                                "/diagram", "/rest", "/error", "/css/**", "/js/**", "/images/**").permitAll()
+                        // REST: olvasás bárkinek, írás csak adminnak (HTTP Basic)
+                        .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+                        .requestMatchers("/api/**").hasRole("ADMIN")
+                        .requestMatchers("/messages").authenticated()
+                        .requestMatchers("/crud", "/crud/**").hasRole("ADMIN")
+                        .anyRequest().authenticated()
                 )
-                .formLogin(form ->
-                        form.loginPage("/login").successHandler(authenticationSuccessHandler()).permitAll()
-                )
-                .logout(logout ->
-                        logout.logoutSuccessUrl("/").permitAll()
-                )
-                .exceptionHandling(exception ->
-                        exception.defaultAuthenticationEntryPointFor((request, response, authException) ->
-                                        response.sendRedirect("/login"), request -> request.getRequestURI().equals("/user")
-                                )
-                                .defaultAuthenticationEntryPointFor(
-                                        (request, response, authException) ->
-                                                response.sendRedirect("/"), request -> request.getRequestURI().equals("/admin"))
-                                .accessDeniedHandler((request, response, accessDeniedException) ->
-                                        response.sendRedirect("/"))
-                );
+                .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
+                .httpBasic(Customizer.withDefaults())
+                .logout(logout -> logout.logoutSuccessUrl("/").permitAll())
+                .exceptionHandling(ex -> ex.accessDeniedHandler(accessDeniedHandler()));
         return http.build();
     }
 }

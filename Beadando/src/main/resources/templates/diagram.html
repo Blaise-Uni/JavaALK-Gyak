@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Diagram')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('diagram')}"></nav>
+<main class="container py-4">
+    <h1 class="h3 mb-1">Diagramok</h1>
+    <p class="text-muted">Az adatok az adatbázisból érkeznek (REST végpontokon), a megjelenítés Chart.js-sel történik.</p>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <div class="card"><div class="card-body">
+                <h2 class="h5">A 10 legtöbb futamot nyert pilóta</h2>
+                <div class="chart-box"><canvas id="winnersChart"></canvas></div>
+            </div></div>
+        </div>
+        <div class="col-12 col-lg-5">
+            <div class="card"><div class="card-body">
+                <h2 class="h5">Pilóták nemzetiség szerint (top 8)</h2>
+                <div class="chart-box"><canvas id="nationChart"></canvas></div>
+            </div></div>
+        </div>
+    </div>
+    <div id="chartError" class="alert alert-danger mt-3 d-none">Az adatok betöltése nem sikerült.</div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const winnersUrl = /*[[@{/api/stats/winners}]]*/ '/api/stats/winners';
+    const nationUrl = /*[[@{/api/stats/nationalities}]]*/ '/api/stats/nationalities';
+    const colors = ['#e10600', '#15151e', '#38383f', '#ff6b5e', '#8d8d99', '#b80500', '#c9c9d1', '#f5a49f', '#5a1a17', '#a8a8b3'];
+
+    async function load(url) {
+        const res = await fetch(url);
+        if (!res.ok) { throw new Error('HTTP ' + res.status); }
+        return res.json();
+    }
+
+    load(winnersUrl).then(data => {
+        new Chart(document.getElementById('winnersChart'), {
+            type: 'bar',
+            data: {
+                labels: data.map(d => d.label),
+                datasets: [{ label: 'Megnyert futamok', data: data.map(d => d.value), backgroundColor: '#e10600' }]
+            },
+            options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }).catch(() => document.getElementById('chartError').classList.remove('d-none'));
+
+    load(nationUrl).then(data => {
+        new Chart(document.getElementById('nationChart'), {
+            type: 'doughnut',
+            data: {
+                labels: data.map(d => d.label),
+                datasets: [{ data: data.map(d => d.value), backgroundColor: colors }]
+            },
+            options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    }).catch(() => document.getElementById('chartError').classList.remove('d-none'));
+</script>
+</body>
+</html>

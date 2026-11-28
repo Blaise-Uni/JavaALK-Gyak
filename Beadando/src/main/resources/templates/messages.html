@@ -1,27 +1,29 @@
-<!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8" />
-    <title>Messages</title>
-</head>
+<!DOCTYPE html>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Üzenetek')}"></head>
 <body>
-<div th:replace="~{menu :: menu}"></div>
-<hr />
-<h1>Messages</h1>
-<table>
-    <thead>
-    <tr>
-        <th>Subject</th>
-        <th>Content</th>
-        <th>Date</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="msg : ${messages}">
-        <td th:text="${msg.subject != null ? msg.subject : '<no subject>'}"></td>
-        <td th:text="${msg.content}">
-        <td th:text="${#temporals.format(msg.dateTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
-    </tbody>
-</table>
+<nav th:replace="~{fragments :: navbar('messages')}"></nav>
+<main class="container py-4">
+    <h1 class="h3 mb-3">Beérkezett üzenetek</h1>
+    <p class="text-muted">Legfrissebb elöl.</p>
+
+    <div th:if="${#lists.isEmpty(messages)}" class="alert alert-info">Még nem érkezett üzenet.</div>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(messages)}">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Küldés ideje</th><th>Név</th><th>E-mail</th><th>Tárgy</th><th>Üzenet</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${messages}">
+                <td class="text-nowrap" th:text="${m.sentAtFormatted}"></td>
+                <td th:text="${m.name}"></td>
+                <td th:text="${m.email}"></td>
+                <td th:text="${m.subject}"></td>
+                <td style="white-space: pre-wrap" th:text="${m.content}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

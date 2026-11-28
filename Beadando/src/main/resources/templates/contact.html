@@ -1,21 +1,42 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Contact</title>
-</head>
+<html lang="hu" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Kapcsolat')}"></head>
 <body>
-<div th:replace="~{menu :: menu}"></div>
-<hr>
-<h1>Contact someone</h1>
-<div th:if="${param.messageSent}" style="color: green;">Message sent!</div>
-<p th:if="${error}" th:text="${error}" style="color: red"></p>
-<form th:action="@{/contact}" method="post">
-    <label>Username:</label><input type="text" name="username" required><br>
-    <label>Subject:</label><input type="text" name="subject" ><br>
-    <label>Content:</label> <br>
-    <textarea name="content" rows="8" cols="50" required></textarea> <br>
-    <button type="submit">Send</button>
-</form>
+<nav th:replace="~{fragments :: navbar('contact')}"></nav>
+<main class="container py-4" style="max-width: 720px">
+    <h1 class="h3 mb-3">Kapcsolat</h1>
+    <p class="text-muted">Írj az oldal tulajdonosának! Minden mező kitöltése kötelező.</p>
+
+    <div th:if="${param.sent}" class="alert alert-success">Köszönjük, az üzenetet elmentettük!</div>
+
+    <form th:action="@{/contact}" th:object="${form}" method="post" novalidate>
+        <div class="mb-3">
+            <label for="name" class="form-label">Név</label>
+            <input type="text" id="name" th:field="*{name}" class="form-control"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{name}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">E-mail cím</label>
+            <input type="email" id="email" th:field="*{email}" class="form-control"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{email}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="subject" class="form-label">Tárgy</label>
+            <input type="text" id="subject" th:field="*{subject}" class="form-control"
+                   th:classappend="${#fields.hasErrors('subject')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{subject}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">Üzenet</label>
+            <textarea id="content" th:field="*{content}" rows="6" class="form-control"
+                      th:classappend="${#fields.hasErrors('content')} ? 'is-invalid'"></textarea>
+            <div class="invalid-feedback" th:errors="*{content}"></div>
+        </div>
+        <button type="submit" class="btn btn-f1">Küldés</button>
+    </form>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>
